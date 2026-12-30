@@ -1,0 +1,19 @@
+name: Build Aexi ISO
+on: workflow_dispatch
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          unzip -q aexi-os-*.zip
+          docker build -t aexi-builder aexi-os
+          mkdir output
+          docker run --rm --privileged -v "$PWD/output:/output" aexi-builder
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aexi-iso
+          path: output/*.iso
+          if-no-files-found: error
