@@ -1,0 +1,20 @@
+name: Build Aexi phone rootfs
+on: workflow_dispatch
+jobs:
+  rootfs:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          unzip -q aexi-os-*.zip
+          docker run --name aexi -v "$PWD/aexi-os:/src:ro" debian:trixie bash -ec '
+            cp -a /src /tmp/aexi
+            bash /tmp/aexi/phone/install-phone.sh
+            rm -rf /tmp/aexi
+            apt-get clean'
+          docker export aexi | gzip > aexi-rootfs-arm64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aexi-rootfs-arm64
+          path: aexi-rootfs-arm64.tar.gz
