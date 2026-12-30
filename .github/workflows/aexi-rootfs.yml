@@ -1,3 +1,4 @@
+
 name: Build Aexi phone rootfs
 on: workflow_dispatch
 jobs:
@@ -9,6 +10,7 @@ jobs:
         run: |
           unzip -q aexi-os-*.zip
           docker run --name aexi -v "$PWD/aexi-os:/src:ro" debian:trixie bash -ec '
+            sed -i "s/^Components: main$/Components: main contrib/" /etc/apt/sources.list.d/debian.sources
             cp -a /src /tmp/aexi
             bash /tmp/aexi/phone/install-phone.sh
             rm -rf /tmp/aexi
